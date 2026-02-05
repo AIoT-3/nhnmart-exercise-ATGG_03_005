@@ -13,11 +13,10 @@
 package com.nhnacademy.customer.generator;
 
 import com.devskiller.jfairy.Fairy;
-import com.devskiller.jfairy.producer.person.Person;
 import com.nhnacademy.customer.domain.Customer;
 import com.nhnacademy.nhnmart.entring.EnteringQueue;
 import lombok.extern.slf4j.Slf4j;
-import java.util.Objects;
+
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -26,20 +25,21 @@ import java.util.concurrent.atomic.AtomicLong;
 @Slf4j
 public class CustomerGenerator implements Runnable {
 
+    //회원이 보유한 default money
+    private final static int DEFAULT_MONEY = 10_00000;
     //NhnMart 입장 대기열
     private EnteringQueue enteringQueue;
-
     //회원 번호 Id 생성
     private AtomicLong atomicId;
 
-    //회원이 보유한 default money
-    private final static int DEFAULT_MONEY=10_00000;
-
     public CustomerGenerator(EnteringQueue enteringQueue) {
-        // TODO#4-1 enteringQueue null이면 'IllegalArgumentException'이 발생하는지 검증합니다.
-
+        // TODO#4-1 enteringQueue null이면 'IllegalArgumentException's 발생하는지 검증합니다.
+        if (enteringQueue == null) {
+            throw new IllegalArgumentException("enteringQueue null일 수 없습니다.");
+        }
         // TODO#4-2 enteringQueue, atomicId를 0으로 초기화합니다.
-
+        this.enteringQueue = new EnteringQueue(0);
+        this.atomicId = new AtomicLong(0);
     }
 
     @Override
@@ -49,6 +49,21 @@ public class CustomerGenerator implements Runnable {
             - while 조건을 수정하세요.
             - 1초 간격으로 회원을 enteringQueue의 대기열에 등록합니다.
         */
+        while (!Thread.currentThread().isInterrupted()) {
+
+            try {
+                Customer customer = generate();
+                enteringQueue.addCustomer(customer);
+                log.info("손님 대기  : {}", customer);
+
+                Thread.sleep(1000);
+
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new RuntimeException(e);
+            }
+
+        }
     }
 
     private Customer generate(){
@@ -59,6 +74,8 @@ public class CustomerGenerator implements Runnable {
                - 회원이름 생성 시 https://github.com/Devskiller/jfairy 이용해서 구현합니다.
          */
 
-        return null;
+        return new Customer(atomicId.incrementAndGet(),
+                Fairy.create().person().getFullName(),
+                DEFAULT_MONEY);
     }
 }
