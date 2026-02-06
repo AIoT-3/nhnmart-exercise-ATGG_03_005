@@ -15,6 +15,7 @@ package com.nhnacademy.nhnmart.entring;
 import com.nhnacademy.customer.domain.Customer;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.LinkedList;
 import java.util.Queue;
 import java.util.concurrent.ArrayBlockingQueue;
 
@@ -33,6 +34,7 @@ public class EnteringQueue {
     private int capacity;
     public EnteringQueue(){
         // TODO#3-1 기본 생성자 구현, capacity = DEFAULT_CAPACITY입니다.
+        this.queue = new LinkedList<>();
         this.capacity = DEFAULT_CAPACITY;
     }
 
@@ -52,7 +54,7 @@ public class EnteringQueue {
         */
         if (queue.size() >= capacity) {
             try {
-                customer.wait();
+                wait();
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
