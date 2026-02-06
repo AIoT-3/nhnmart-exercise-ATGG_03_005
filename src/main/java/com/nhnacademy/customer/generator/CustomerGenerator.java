@@ -38,7 +38,7 @@ public class CustomerGenerator implements Runnable {
             throw new IllegalArgumentException("enteringQueue null일 수 없습니다.");
         }
         // TODO#4-2 enteringQueue, atomicId를 0으로 초기화합니다.
-        this.enteringQueue = new EnteringQueue(0);
+        this.enteringQueue = enteringQueue;
         this.atomicId = new AtomicLong(0);
     }
 
