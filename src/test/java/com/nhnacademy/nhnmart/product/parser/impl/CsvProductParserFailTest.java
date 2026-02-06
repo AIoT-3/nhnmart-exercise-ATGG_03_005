@@ -38,6 +38,13 @@ public class CsvProductParserFailTest {
                         .getResourceAsStream(PRODUCTS_DATA);
             }
         */
+        InputStream inputStream = getClass().getClassLoader().getResourceAsStream("product_data_fail.csv");
 
+        ProductParser productParser = new CsvProductParser(inputStream);
+
+        Assertions.assertThrows(CsvParsingException.class, () -> {
+            productParser.parse();
+        });
+        productParser.close();
     }
 }

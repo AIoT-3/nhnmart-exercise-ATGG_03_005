@@ -16,7 +16,7 @@ import com.nhnacademy.nhnmart.product.domain.Product;
 import com.nhnacademy.nhnmart.product.repository.impl.MemoryProductRepository;
 import org.junit.jupiter.api.*;
 
-import java.util.Optional;
+import static org.junit.Assert.*;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class MemoryProductRepositoryTest {
@@ -36,16 +36,27 @@ class MemoryProductRepositoryTest {
         Product actual = new Product(2L,"주방세제","헨켈","(750㎖) 프릴 베이킹소다 퓨어레몬","개",8900,100);
         productRepository.save(actual);
 
-        // TODO#6-4-8 2L에 해당되는 Product가 정상 등록되었는지 검증합니다.
-
+        // TODO#6-4-8 2L에 해당되는 Product가 정상 등록되었는지 검증합니다
+        Product result = productRepository.findById(2L).get();
+        assertEquals(actual, result);
     }
 
     @Test
     @Order(2)
     @DisplayName("1L -> Product 조회")
     void findById() {
-        // TODO#6-4-9 1L에 해당되는 Product의 attribute를 검증합니다.
+        // TODO#6-4-9 1L에 해당되는 합니다.
 
+
+        Product result = productRepository.findById(1L).get();
+
+        assertEquals(1L, result.getId());
+        assertEquals("주방세제", result.getItem());
+        assertEquals("LG", result.getMaker());
+        assertEquals("(750㎖) 자연퐁 스팀워시 레몬", result.getSpecification());
+        assertEquals("개", result.getUnit());
+        assertEquals(9900, result.getPrice());
+        assertEquals(100, result.getQuantity());
     }
 
     @Test
@@ -53,7 +64,10 @@ class MemoryProductRepositoryTest {
     @DisplayName("ID:2 -> 삭제")
     void deleteById() {
         // TODO#6-4-10 ID: 2L인 Product를 삭제하고 정상 처리되었는지 검증합니다.
-
+        Product actual = new Product(2L, "주방세제", "헨켈", "(750㎖) 프릴 베이킹소다 퓨어레몬", "개", 8900, 100);
+        productRepository.save(actual);
+        productRepository.deleteById(2L);
+        assertFalse(productRepository.existById(2L));
     }
 
     @Test
@@ -61,7 +75,7 @@ class MemoryProductRepositoryTest {
     @DisplayName("Product 존재 여부 체크")
     void existById() {
         // TODO#6-4-11 existById()를 이용해서 제품 존재 여부를 체크할 수 있도록 검증합니다.
-
+        assertTrue(productRepository.existById(1L));
     }
 
     @Test
@@ -69,6 +83,13 @@ class MemoryProductRepositoryTest {
     @DisplayName("productRepository에 등록된 전체 Product count")
     void count() {
         // TODO#6-4-12 count() 검증, productRepository에 등록된 전체 제품 수
+        Product actual = new Product(2L, "주방세제", "헨켈", "(750㎖) 프릴 베이킹소다 퓨어레몬", "개", 8900, 100);
+        productRepository.save(actual);
+        Product actual1 = new Product(3L, "주방세제", "헨켈", "(750㎖) 프릴 베이킹소다 퓨어레몬", "개", 8900, 100);
+        productRepository.save(actual1);
+        Product actual2 = new Product(4L, "주방세제", "헨켈", "(750㎖) 프릴 베이킹소다 퓨어레몬", "개", 8900, 100);
+        productRepository.save(actual2);
+        assertEquals(4, productRepository.count());
 
     }
 
@@ -77,7 +98,7 @@ class MemoryProductRepositoryTest {
     @DisplayName("특정 Product의 수량")
     void countQuantityById() {
         // TODO#6-4-13 countQuantityById() 검증, ID:1에 해당되는 제품 수량 검증
-
+        assertEquals(100, productRepository.countQuantityById(1L));
     }
 
     @Test
@@ -85,6 +106,7 @@ class MemoryProductRepositoryTest {
     @DisplayName("Product 수량 변경")
     void updateQuantityById() {
         // TODO#6-4-14 ID:1에 해당되는 Product의 수량을 변경하고 변경된 결과가 반영되었는지 검증합니다.
-
+        productRepository.updateQuantityById(1L, 200);
+        assertEquals(200, productRepository.countQuantityById(1L));
     }
 }

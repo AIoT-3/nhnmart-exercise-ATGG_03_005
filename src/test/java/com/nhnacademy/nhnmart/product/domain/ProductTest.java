@@ -14,11 +14,11 @@ package com.nhnacademy.nhnmart.product.domain;
 
 import org.junit.jupiter.api.*;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @TestMethodOrder(value = MethodOrderer.OrderAnnotation.class)
 class ProductTest {
-    static Product product;
     static final long id = 1L;
     static final String item = "주방세제";
     static final String maker = "LG";
@@ -26,6 +26,7 @@ class ProductTest {
     static final String unit = "개";
     static final int price = 9900;
     static final int quantity = 100;
+    static Product product;
 
     @BeforeAll
     static void setUp(){
@@ -92,13 +93,15 @@ class ProductTest {
     @Order(10)
     void setQuantity() {
         // TODO#6-1-13 Product의 quantity를 50으로 변경하고, 검증합니다.
-
+        product.setQuantity(50);
+        assertEquals(50, product.getQuantity());
     }
 
     @Test
     @Order(11)
     void setQuantity_negativeParam(){
         // TODO#6-1-14 Product의 quantity를 -1으로 변경하고, IllegalArgumentException 발생하는지 검증합니다.
-
+        assertThrows(IllegalArgumentException.class, () ->
+                product.setQuantity(-1));
     }
 }

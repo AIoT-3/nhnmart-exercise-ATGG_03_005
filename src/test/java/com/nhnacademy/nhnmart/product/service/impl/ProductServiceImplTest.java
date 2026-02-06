@@ -12,20 +12,18 @@
 
 package com.nhnacademy.nhnmart.product.service.impl;
 
-import com.nhnacademy.nhnmart.product.exception.OutOfStockException;
-import com.nhnacademy.nhnmart.product.exception.ProductAlreadyExistsException;
 import com.nhnacademy.nhnmart.product.domain.Product;
 import com.nhnacademy.nhnmart.product.exception.ProductNotFoundException;
 import com.nhnacademy.nhnmart.product.parser.ProductParser;
 import com.nhnacademy.nhnmart.product.repository.ProductRepository;
 import com.nhnacademy.nhnmart.product.service.ProductService;
 import org.junit.jupiter.api.*;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 
 import java.util.Collections;
 import java.util.Optional;
 
+import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.*;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -47,7 +45,7 @@ class ProductServiceImplTest {
     @DisplayName("instance of ProductService")
     void constructorTest1(){
         // TODO#6-5-12 productService가 ProductService.class의 구현체인지 검증합니다.
-
+        assertTrue(productService instanceof ProductService);
     }
 
     @Test
@@ -57,6 +55,13 @@ class ProductServiceImplTest {
                  /* TODO#6-5-13 ProductServiceImpl 생성할 때 parameter {productRepository, productParser}가 null이면 IllegalArgumentException이 발생하는지 검증합니다.
             - Assertions.assertAll()을 이용하여 검증합니다.
          */
+
+        Assertions.assertAll(() ->
+                        assertThrows(IllegalArgumentException.class, () ->
+                                new ProductServiceImpl(null, productParser)),
+                () -> assertThrows(IllegalArgumentException.class, () ->
+                        new ProductServiceImpl(productRepository, null)));
+
     }
 
     @Test
@@ -65,13 +70,14 @@ class ProductServiceImplTest {
     void getProduct() {
 
         Product excepted = new Product(1L,"주방세제","LG","(750㎖) 자연퐁 스팀워시 레몬","개",9900,100);
-        // productRepository가 mock 객체이므로 findById(1L) 호출 시 excepted 반환됨을 가정합니다.
-        Mockito.when(productRepository.findById(anyLong())).thenReturn(Optional.of(excepted));
 
+        Mockito.when(productRepository.existById(1L)).thenReturn(true);
+
+        Mockito.when(productRepository.findById(1L)).thenReturn(Optional.of(excepted));
         Product actual = productService.getProduct(1L);
 
         // TODO#6-5-14 excepted와 actual이 일치하는지 검증합니다.
-
+        assertEquals(excepted, actual);
     }
 
     @Test
@@ -83,7 +89,9 @@ class ProductServiceImplTest {
         Mockito.when(productRepository.findById(anyLong())).thenReturn(Optional.empty());
 
         // TODO#6-5-15 ID -> 1 제품이 존재하지 않는다면 ProductNotFoundException이 발생하는지 검증합니다.
-
+        assertThrows(ProductNotFoundException.class, () ->
+                productService.getProduct(1L)
+        );
     }
 
     @Test
@@ -97,7 +105,7 @@ class ProductServiceImplTest {
         productService.saveProduct(product);
 
         // TODO#6-5-16 productService.saveProduct(product)를 호출하면 productRepository.save(product)가 1회 호출되었는지 검증하는 코드를 작성하세요
-
+        Mockito.verify(productRepository, Mockito.times(1)).save(product);
     }
 
     @Test
@@ -109,7 +117,7 @@ class ProductServiceImplTest {
                  /* TODO#6-5-17 productRepository.existById()를 호출하면 true 반환되도록 코드를 작성합니다.
             - Mockito.when()을 이용하여 코드를 작성합니다.
          */
-
+        Mockito.when(productRepository.existById(anyLong())).thenReturn(true);
 
         Product product = new Product(1L,"주방세제","LG","(750㎖) 자연퐁 스팀워시 레몬","개",9900,100);
 
