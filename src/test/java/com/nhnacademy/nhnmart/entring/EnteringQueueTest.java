@@ -14,9 +14,14 @@ package com.nhnacademy.nhnmart.entring;
 
 import com.nhnacademy.customer.domain.Customer;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.platform.commons.function.Try;
 import org.junit.platform.commons.util.ReflectionUtils;
+
+import static org.junit.Assert.assertEquals;
 
 @Slf4j
 class EnteringQueueTest {
@@ -31,7 +36,11 @@ class EnteringQueueTest {
             Customer{id=99, name='NHN아카데미99', money=1000000}
             1~99 고객을 생성 후 enteringQueue 대기열에 등록합니다.
          */
-
+        for (int i = 0; i < 99; i++) {
+            Customer customer = new Customer(i + 1, String.format("NHN아카데미%d", i + 1), 100_0000);
+            log.debug("{}", customer);
+            enteringQueue.addCustomer(customer);
+        }
     }
 
     @Test
@@ -44,13 +53,18 @@ class EnteringQueueTest {
     @Test
     void addCustomer() throws Exception {
         // TODO#3-10 id=100인 고객을 enteringQueue에 등록하고 검증합니다.
-
+        Customer customer = new Customer(100, "NHN아카데미", 1000000);
+        enteringQueue.addCustomer(customer);
+        assertEquals(100, enteringQueue.getQueueSize());
+        assertEquals(1, enteringQueue.getCustomer().getId());
     }
 
     @Test
     @DisplayName("queue - poll test")
     void getCustomer() {
         // TODO#3-11 enteringQueue에서 enteringQueue.getCustomer() 호출 시 반환되는 값을 검증합니다.
+        Customer customer = enteringQueue.getCustomer();
+        assertEquals(98, enteringQueue.getQueueSize());
     }
 
     @Test
@@ -71,8 +85,19 @@ class EnteringQueueTest {
 
         // TODO#3-12 2초 대기 후 enteringQueue.getCustomer() 호출해서 소비할 수 있도록 consumer Thread를 구현합니다.
 
+        Thread consumer = new Thread(() -> {
+            try {
+                Thread.sleep(2000);
+                enteringQueue.getCustomer();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        });
+        consumer.start();
         // TODO#3-13 producer 또는 consumer 실행 중이라면 대기합니다. yield()를 이용해서 구현하세요.
-
+        do {
+            Thread.yield();
+        } while (producer.isAlive() || consumer.isAlive());
         int actual = enteringQueue.getQueueSize();
         Assertions.assertEquals(100,actual);
     }
