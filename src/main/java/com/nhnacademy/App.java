@@ -35,11 +35,11 @@ public class App
         // enteringThread의 이름을 'entering-thread'로 설정, enteringThread를 시작합니다.
 
         // TODO#7-1 MemoryProductRepository 구현체를 이용해서 ProductRepository 객체를 생성합니다.
-        ProductRepository productRepository = null;
+        ProductRepository productRepository = new MemoryProductRepository();
         // TODO#7-2 CsvProductParser 구현체를 이용해서 ProductParser 객체를 생성합니다.
-        ProductParser productParser = null;
+        ProductParser productParser = new CsvProductParser();
         // TODO#7-3 ProductServiceImpl 구현체를 이용해서 ProductService 객체를 생성합니다.
-        ProductService productService = null;
+        ProductService productService = new ProductServiceImpl(productRepository, productParser);
 
     }
 }
