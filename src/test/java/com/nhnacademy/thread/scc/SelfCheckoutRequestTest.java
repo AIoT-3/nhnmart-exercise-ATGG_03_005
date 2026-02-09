@@ -29,6 +29,8 @@ import org.mockito.stubbing.Answer;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 
@@ -84,7 +86,9 @@ class SelfCheckoutRequestTest {
         // customer, cart, productService를 검증합니다.
 
         Assertions.assertAll(
-            ()->Assertions.assertTrue(true)
+                () -> assertThrows(IllegalArgumentException.class, () -> new SelfCheckoutRequest(null, cart, productService)),
+                () -> assertThrows(IllegalArgumentException.class, () -> new SelfCheckoutRequest(customer, null, productService)),
+                () -> assertThrows(IllegalArgumentException.class, () -> new SelfCheckoutRequest(customer, cart, null))
         );
     }
 
@@ -95,9 +99,11 @@ class SelfCheckoutRequestTest {
         selfCheckoutRequest = new SelfCheckoutRequest(customer,cart,productService);
 
         selfCheckoutRequest.execute();
+        int price = selfCheckoutRequest.getTotalAmountFromCart();
+        log.info("결제 금액?  : {}", price);
 
         // TODO#9-2-5 customer money : 100_0000 - 18800 = 981200 검증합니다.
-
+        assertEquals(981200, customer.getMoney());
     }
 
     @Test
@@ -120,6 +126,8 @@ class SelfCheckoutRequestTest {
 
         // TODO#9-2-7 customer의 money 부족으로 제품을 모두 반납합니다. 현재 cart에 {1L,2L} 제품이 있으므로 productService.returnProduct() 2회 호출됩니다.
         // Mockito.verify()를 이용해서 검증합니다.
+
+        Mockito.verify(productService, Mockito.times(2)).returnProduct(Mockito.anyLong(), Mockito.anyInt());
 
 
     }

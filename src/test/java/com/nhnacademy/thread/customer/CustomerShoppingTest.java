@@ -20,7 +20,10 @@ import com.nhnacademy.nhnmart.product.service.ProductService;
 import com.nhnacademy.nhnmart.product.service.impl.ProductServiceImpl;
 import com.nhnacademy.thread.util.RequestChannel;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.platform.commons.util.ReflectionUtils;
 import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
@@ -99,7 +102,7 @@ public class CustomerShoppingTest {
         }
 
         methodOptional.get().setAccessible(true);
-        // methodOptional.get().invoke(customerShoppingHandler);
+        methodOptional.get().invoke(customerShoppingHandler);
 
         // 쇼핑 후 장바구니에 제품이 담긴다.
         log.debug("cart item size : {} ", CartLocal.getCart().getCartItems().size());
@@ -108,7 +111,7 @@ public class CustomerShoppingTest {
         Assertions.assertTrue(CartLocal.getCart().getCartItems().size() > 0);
 
         // 제품을 들어서 카트에 담는다. -> 즉 제품의 수량 감소
-        // Mockito.verify(productService,Mockito.atLeast(1)).pickProduct(anyLong(),anyInt());
+        Mockito.verify(productService, Mockito.atLeast(1)).pickProduct(anyLong(), anyInt());
 
     }
 
@@ -130,7 +133,7 @@ public class CustomerShoppingTest {
         }
 
         methodOptional.get().setAccessible(true);
-        // methodOptional.get().invoke(customerShoppingHandler);
+        methodOptional.get().invoke(customerShoppingHandler);
 
         Optional<CartItem> productOptional = CartLocal.getCart().getCartItems().stream()
                 .filter(o->o.getProductId()==1L)
@@ -141,6 +144,6 @@ public class CustomerShoppingTest {
         Assertions.assertEquals(5,productOptional.get().getQuantity());
 
         // 제품을 들어서 카트에 담는다. -> 즉 제품의 수량 감소, pickProduct()를 최소 1회 이상 실행하는지 검증합니다.
-        // Mockito.verify(productService,Mockito.atLeast(1)).pickProduct(anyLong(),anyInt());
+        Mockito.verify(productService, Mockito.atLeast(1)).pickProduct(anyLong(), anyInt());
     }
 }
