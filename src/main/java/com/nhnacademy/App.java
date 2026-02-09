@@ -24,7 +24,9 @@ import com.nhnacademy.thread.ThreadPool;
 import com.nhnacademy.thread.customer.CustomerShoppingHandler;
 import com.nhnacademy.thread.util.RequestChannel;
 import com.nhnacademy.thread.util.RequestHandler;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class App
 {
     public static void main( String[] args )
@@ -55,19 +57,34 @@ public class App
         */
 
         //TODO#10-1 checkout 대기열의 queueSize : 20으로 설정 합니다.
-        RequestChannel checkoutChannel = null;
+        RequestChannel checkoutChannel = new RequestChannel(20);
 
         //TODO#10-2 shoppingThreadPool, poolSize=10 생성후 실행 합니다.
-        Runnable customerRunnable = null;
-        ThreadPool shoppingThreadPool = null;
+        Runnable customerRunnable = new CustomerShoppingHandler(enteringQueue, productService, checkoutChannel);
+        ThreadPool shoppingThreadPool = new ThreadPool(10, customerRunnable);
+
+        shoppingThreadPool.start();
 
         //TODO#10-3 checkout을 하기위한 threadPool을 생성 합니다. poolSize =3 , 즉 동시에 3군대서 계산을 진행할 수 있습니다.
-        RequestHandler requestHandler = null;
-        ThreadPool checkOutThreadPool = null;
-
+        RequestHandler requestHandler = new RequestHandler(checkoutChannel);
+        ThreadPool checkOutThreadPool = new ThreadPool(3, requestHandler);
+        checkOutThreadPool.start();
         //TODO#10-4 60초 후 종료 됩니다.
         // enteringThread, shoppingThreadPool, checkOutThreadPool
+        try {
+            log.info("마트 영업 시작. 60초 후 종료.");
+            Thread.sleep(60000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } finally {
+            enteringThread.interrupt();
 
+            shoppingThreadPool.stop();
+
+            checkOutThreadPool.stop();
+
+            log.info("마트 영업 종료.");
+        }
         //TODO#10-5 application 실행 후 결과 확인하기
     }
 }
